@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز المواعيد الذكي</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --gray-text: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        nav {
+            background: var(--card-bg);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .admin-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .admin-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            color: white;
+            padding: 70px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            margin-bottom: 40px;
+        }
+
+        .hero h2 {
+            font-size: 2.3rem;
+            margin-bottom: 15px;
+            border: none;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto 30px auto;
+            opacity: 0.95;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .cta-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: var(--gray-text);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .service-box {
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .service-box:hover, .service-box.selected {
+            border-color: var(--primary);
+            background-color: #eef2ff;
+        }
+
+        .service-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .service-box p {
+            color: var(--gray-text);
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        button.submit-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button.submit-btn:hover {
+            background: #059669;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gray-text);
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1 id="brandTitle">عيادة النور الطبية</h1>
+        <div class="nav-links">
+            <a href="#bookingSection" id="navBookLink">احجز موعداً</a>
+            <button class="admin-btn" onclick="checkAdminAccess()" id="toggleViewBtn">لوحة التحكم</button>
+        </div>
+    </nav>
+
+    <!-- واجهة تسجيل الدخول للوحة التحكم -->
+    <div id="loginModal" class="hidden container" style="margin-top: 50px; max-width: 400px;">
+        <div class="card" style="text-align: center;">
+            <h2 class="section-title">تسجيل دخول المشرف</h2>
+            <p style="color: var(--gray-text); margin-bottom: 15px; font-size: 0.9rem;">أدخل كلمة مرور لوحة التحكم (الافتراضية: 1234)</p>
+            <div class="form-group">
+                <input type="password" id="adminPasswordInput" placeholder="كلمة المرور">
+            </div>
+            <button class="admin-btn" style="width: 100%; padding: 12px;" onclick="verifyPassword()">دخول لوحة التحكم</button>
+            <button class="admin-btn" style="width: 100%; padding: 10px; background: #64748b; margin-top: 10px;" onclick="toggleView()">إلغاء والعودة للموقع</button>
+        </div>
+    </div>
+
+    <!-- واجهة العميل -->
+    <div id="clientView">
+        <section class="hero">
+            <h2 id="heroHeadline">احجز موعدك بكل سهولة وفي ثوانٍ معدودة</h2>
+            <p id="heroSubtext">نقدم لك أفضل الخدمات بأعلى معايير الجودة والاهتمام. اختر الخدمة والوقت المناسب لك دون الحاجة للانتظار.</p>
+            <a href="#bookingSection" class="cta-btn">ابدأ الحجز الآن ↓</a>
+        </section>
+
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>حجز فوري وسريع</h3>
+                    <p>اختر الوقت المناسب لجدولك بضغطة زر واحدة على مدار الساعة.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>تأكيد عبر واتساب</h3>
+                    <p>يصلك تأكيد فوري وتفاصيل الموعد مباشرة عبر تطبيق واتساب.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>خدمة احترافية</h3>
+                    <p>فريق متخصص جاهز لخدمتك في الموعد المحدد تماماً دون تأخير.</p>
+                </div>
+            </div>
+
+            <div class="card" id="bookingSection">
+                <h2 class="section-title">1. اختر الخدمة المطلوبة</h2>
+                <div class="services-grid" id="servicesList"></div>
+
+                <h2 class="section-title">2. حدد موعد الحجز</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingDate">التاريخ:</label>
+                        <input type="date" id="bookingDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingTime">الوقت:</label>
+                        <select id="bookingTime">
+                            <option value="09:00 ص">09:00 صباحاً</option>
+                            <option value="10:00 ص">10:00 صباحاً</option>
+                            <option value="11:00 ص">11:00 صباحاً</option>
+                            <option value="04:00 م">04:00 عصراً</option>
+                            <option value="05:00 م">05:00 عصراً</option>
+                            <option value="06:00 م">06:00 مساءً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h2 class="section-title">3. أدخل بياناتك الشخصية</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clientName">الاسم الكامل:</label>
+                        <input type="text" id="clientName" placeholder="أدخل اسمك هنا">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientPhone">رقم الهاتف (واتساب):</label>
+                        <input type="tel" id="clientPhone" placeholder="مثال: 733000000">
+                    </div>
+                </div>
+
+                <button class="submit-btn" onclick="submitBooking()">تأكيد الحجز عبر واتساب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <div id="adminView" class="hidden container" style="margin-top: 30px;">
+        <div class="card">
+            <h2 class="section-title">1. إعدادات النشاط التجاري والواتساب</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="shopNameInput">اسم النشاط التجاري:</label>
+                    <input type="text" id="shopNameInput">
+                </div>
+                <div class="form-group">
+                    <label for="ownerWhatsappInput">رقم واتساب صاحب النشاط:</label>
+                    <input type="tel" id="ownerWhatsappInput" placeholder="مثال: 967733000000">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="heroTitleInput">العنوان الترحيبي الرئيسي:</label>
+                    <input type="text" id="heroTitleInput">
+                </div>
+                <div class="form-group">
+                    <label for="adminPassInput">تغيير كلمة مرور لوحة التحكم:</label>
+                    <input type="text" id="adminPassInput" placeholder="اتركها فارغة أو اكتب كلمة جديدة">
+                </div>
+            </div>
+            <button class="admin-btn" onclick="updateBrandInfo()">حفظ إعدادات النشاط</button>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">2. إدارة الخدمات والأسعار</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="newServiceName">اسم الخدمة الجديدة:</label>
+                    <input type="text" id="newServiceName" placeholder="مثال: استشارة قانونية">
+                </div>
+                <div class="form-group">
+                    <label for="newServicePrice">السعر:</label>
+                    <input type="text" id="newServicePrice" placeholder="مثال: $25">
+                </div>
+                <div class="form-group">
+                    <label for="newServiceDuration">المدة الزمنية:</label>
+                    <input type="text" id="newServiceDuration" placeholder="مثال: 40 دقيقة">
+                </div>
+            </div>
+            <button class="admin-btn" style="background: var(--secondary); margin-bottom: 20px;" onclick="addService()">+ إضافة الخدمة</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم الخدمة</th>
+                        <th>السعر</th>
+                        <th>المدة</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="adminServicesTable"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">3. سجل الحجوزات الواردة</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>العميل</th>
+                        <th>الهاتف</th>
+                        <th>الخدمة</th>
+                        <th>الموعد</th>
+                        <th>الحالة</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        جميع الحقوق محفوظة © 2026 - نظام الحجز الذكي
+    </footer>
+
+    <script>
+        let defaultServices = [
+            { id: 1, name: "استشارة طبية عامة", price: "$20", duration: "30 دقيقة" },
+            { id: 2, name: "فحص الأسنان", price: "$35", duration: "45 دقيقة" },
+            { id: 3, name: "جلسة علاج طبيعي", price: "$30", duration: "60 دقيقة" }
+        ];
+
+        let services = JSON.parse(localStorage.getItem('my_services')) || defaultServices;
+        let bookings = JSON.parse(localStorage.getItem('my_bookings')) || [];
+        let brandSettings = JSON.parse(localStorage.getItem('my_brand')) || {
+            name: "عيادة النور الطبية",
+            hero: "احجز موعدك بكل سهولة وفي ثوانٍ معدودة",
+            whatsapp: "",
+            password: "1234"
+        };
+
+        let selectedService = services.length > 0 ? services[0] : null;
+
+        function applyBrandSettings() {
+            document.getElementById('brandTitle').innerText = brandSettings.name;
+            document.getElementById('heroHeadline').innerText = brandSettings.hero;
+            document.getElementById('shopNameInput').value = brandSettings.name;
+            document.getElementById('heroTitleInput').value = brandSettings.hero;
+            document.getElementById('ownerWhatsappInput').value = brandSettings.whatsapp;
+        }
+
+        function renderServices() {
+            const container = document.getElementById('servicesList');
+            container.innerHTML = '';
+            if (services.length === 0) {
+                container.innerHTML = '<p style="color: gray;">لا توجد خدمات متاحة حالياً.</p>';
+                return;
+            }
+            services.forEach(service => {
+                const isSelected = selectedService && selectedService.id === service.id ? 'selected' : '';
+                container.innerHTML += `
+                    <div class="service-box ${isSelected}" onclick="selectService(${service.id})">
+                        <h3>${service.name}</h3>
+                        <p>السعر: ${service.price} | المدة: ${service.duration}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function selectService(id) {
+            selectedService = services.find(s => s.id === id);
+            renderServices();
+        }
+
+        function renderAdminServices() {
+            const tbody = document.getElementById('adminServicesTable');
+            tbody.innerHTML = '';
+            services.forEach(service => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${service.name}</td>
+                        <td>${service.price}</td>
+                        <td>${service.duration}</td>
+                        <td><button class="delete-btn" onclick="deleteService(${service.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addService() {
+            const name = document.getElementById('newServiceName').value.trim();
+            const price = document.getElementById('newServicePrice').value.trim();
+            const duration = document.getElementById('newServiceDuration').value.trim();
+
+            if (!name || !price || !duration) {
+                alert('الرجاء إدخال اسم الخدمة والسعر والمدة!');
+                return;
+            }
+
+            const newService = { id: Date.now(), name, price, duration };
+            services.push(newService);
+            localStorage.setItem('my_services', JSON.stringify(services));
+            if (!selectedService) selectedService = newService;
+
+            document.getElementById('newServiceName').value = '';
+            document.getElementById('newServicePrice').value = '';
+            document.getElementById('newServiceDuration').value = '';
+
+            renderAdminServices();
+            renderServices();
+            alert('تمت إضافة الخدمة بنجاح!');
+        }
+
+        function deleteService(id) {
+            services = services.filter(s => s.id !== id);
+            localStorage.setItem('my_services', JSON.stringify(services));
+            if (selectedService && selectedService.id === id) {
+                selectedService = services.length > 0 ? services[0] : null;
+            }
+            renderAdminServices();
+            renderServices();
+        }
+
+        function checkAdminAccess() {
+            document.getElementById('clientView').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function verifyPassword() {
+            const enteredPass = document.getElementById('adminPasswordInput').value;
+            if (enteredPass === brandSettings.password) {
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('adminView').classList.remove('hidden');
+                document.getElementById('toggleViewBtn').innerText = 'العودة للموقع';
+                document.getElementById('navBookLink').style.display = 'none';
+                renderBookings();
+                renderAdminServices();
+                document.getElementById('adminPasswordInput').value = '';
+            } else {
+                alert('كلمة المرور غير صحيحة! (الافتراضية: 1234)');
+            }
+        }
+
+        function toggleView() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('clientView').classList.remove('hidden');
+            document.getElementById('navBookLink').style.display = 'inline';
+            document.getElementById('toggleViewBtn').innerText = 'لوحة التحكم';
+        }
+
+        function submitBooking() {
+            if (!selectedService) {
+                alert('الرجاء اختيار خدمة أولاً!');
+                return;
+            }
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+
+            if (!name || !phone || !date) {
+                alert('الرجاء إكمال كافة البيانات المطلوبة!');
+                return;
+            }
+
+            const newBooking = { id: Date.now(), name, phone, date, time, service: selectedService.name, status: 'مؤكد' };
+            bookings.push(newBooking);
+            localStorage.setItem('my_bookings', JSON.stringify(bookings));
+
+            const message = `مرحباً، أرغب بتأكيد حجز جديد في (${brandSettings.name}):%0a- الخدمة: ${selectedService.name}%0a- التاريخ: ${date}%0a- الوقت: ${time}%0a- الاسم: ${name}%0a- الهاتف: ${phone}`;
+            const targetPhone = brandSettings.whatsapp ? brandSettings.whatsapp.replace(/[^0-9]/g, '') : '';
+            
+            window.open(`https://wa.me/${targetPhone}?text=${message}`, '_blank');
+            alert('تم تسجيل الحجز بنجاح!');
+        }
+
+        function renderBookings() {
+            const tbody = document.getElementById('bookingsTableBody');
+            tbody.innerHTML = '';
+            if (bookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: gray;">لا توجد حجوزات حتى الآن</td></tr>`;
+                return;
+            }
+            bookings.forEach(b => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${b.name}</td>
+                        <td>${b.phone}</td>
+                        <td>${b.service}</td>
+                        <td>${b.date} (${b.time})</td>
+                        <td><span class="badge">${b.status}</span></td>
+                        <td><button class="delete-btn" onclick="deleteBooking(${b.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteBooking(id) {
+            bookings = bookings.filter(b => b.id !== id);
+            localStorage.setItem('my_bookings', JSON.stringify(bookings));
+            renderBookings();
+        }
+
+        function updateBrandInfo() {
+            brandSettings.name = document.getElementById('shopNameInput').value;
+            brandSettings.hero = document.getElementById('heroTitleInput').value;
+            brandSettings.whatsapp = document.getElementById('ownerWhatsappInput').value;
+            
+            const newPass = document.getElementById('adminPassInput').value.trim();
+            if (newPass) {
+                brandSettings.password = newPass;
+                alert('تم تحديث كلمة المرور بنجاح!');
+            }
+
+            localStorage.setItem('my_brand', JSON.stringify(brandSettings));
+            applyBrandSettings();
+            alert('تم حفظ إعدادات النشاط بنجاح!');
+        }
+
+        applyBrandSettings();
+        renderServices();
+    </script>
+</body>
+</html>
