@@ -33,7 +33,7 @@
             display: none !important;
         }
 
-        /* شريط الترويسة والشعار */
+        /* شريط الترويسة والشعار (نظيف بدون أزرار ظاهرة) */
         nav {
             display: flex;
             justify-content: center;
@@ -41,7 +41,6 @@
             padding: 20px;
             background-color: var(--card-bg);
             box-shadow: 0 2px 10px rgba(59, 48, 42, 0.05);
-            position: relative;
         }
 
         .logo-container img {
@@ -50,27 +49,6 @@
             object-fit: contain;
             display: block;
             margin: 0 auto;
-        }
-
-        .nav-actions {
-            position: absolute;
-            left: 20px;
-        }
-
-        .admin-btn {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: 0.3s;
-        }
-
-        .admin-btn:hover {
-            background-color: var(--primary-hover);
         }
 
         .container {
@@ -242,6 +220,17 @@
             background-color: var(--primary-hover);
         }
 
+        .admin-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
         /* الجداول في لوحة التحكم */
         table {
             width: 100%;
@@ -276,45 +265,16 @@
             font-size: 0.9rem;
             margin-top: 30px;
         }
-
-        @media (max-width: 600px) {
-            .nav-actions {
-                position: static;
-                margin-top: 10px;
-            }
-            nav {
-                flex-direction: column;
-            }
-            .hero h1 {
-                font-size: 1.5rem;
-            }
-        }
     </style>
 </head>
 <body>
 
-    <!-- الشريط العلوي -->
+    <!-- الشريط العلوي (نظيف وخالٍ من أي أزرار تحكم) -->
     <nav>
         <div class="logo-container">
             <img src="logo.png.jpg" alt="LeLana Beauty Lounge">
         </div>
-        <div class="nav-actions">
-            <button class="admin-btn" onclick="checkAdminAccess()" id="toggleViewBtn">لوحة التحكم</button>
-        </div>
     </nav>
-
-    <!-- نافذة تسجيل دخول المشرف -->
-    <div id="loginModal" class="hidden container" style="margin-top: 40px; max-width: 420px;">
-        <div class="card" style="text-align: center;">
-            <h2 class="section-title" style="border: none; padding: 0;">تسجيل دخول الإدارة</h2>
-            <p style="color: var(--gray-text); margin-bottom: 15px; font-size: 0.9rem;">أدخلي رمز المرور للدخول إلى لوحة التحكم</p>
-            <div class="form-group">
-                <input type="password" id="adminPasswordInput" placeholder="رمز المرور">
-            </div>
-            <button class="submit-btn" onclick="verifyPassword()">دخول</button>
-            <button class="admin-btn" style="width: 100%; padding: 10px; background: var(--gray-text); margin-top: 10px;" onclick="closeLogin()">رجوع للموقع</button>
-        </div>
-    </div>
 
     <!-- واجهة العميل الرئيسية -->
     <div id="clientView">
@@ -374,7 +334,7 @@
         </div>
     </div>
 
-    <!-- لوحة تحكم الإدارة -->
+    <!-- لوحة تحكم الإدارة (مخفية بالكامل ولا تفتح إلا بالرابط السري #admin) -->
     <div id="adminView" class="hidden container">
         <div class="card" style="margin-bottom: 25px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
@@ -423,33 +383,6 @@
     </footer>
 
     <script>
-        // التحقق التلقائي عند فتح الرابط السري المخصص لإدارة الصالون
-        window.addEventListener('load', () => {
-            renderApp(); // تحميل بيانات الخدمات والأسعار للعملاء
-            
-            // إذا كان الرابط ينتهي بـ #admin تفتح نافذة تسجيل الدخول فوراً
-            if (window.location.hash === '#admin') {
-                openLoginModal();
-            }
-        });
-
-        function openLoginModal() {
-            document.getElementById('secretLoginModal').classList.remove('hidden');
-            document.getElementById('secretPassInput').focus();
-        }
-
-        function verifySecretLogin() {
-            const input = document.getElementById('secretPassInput').value;
-            if (input === salonData.adminPass) {
-                // إخفاء نافذة الرمز وإظهار لوحة التحكم الكاملة
-                document.getElementById('secretLoginModal').classList.add('hidden');
-                document.getElementById('adminDashboard').classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                alert('الرمز السري غير صحيح');
-            }
-        }
-    </script>
         let defaultServices = [
             { id: 1, name: "قص وتصفيف الشعر", price: "$15", duration: "30 دقيقة" },
             { id: 2, name: "عناية بالبشرة وتنظيف وجه", price: "$30", duration: "45 دقيقة" },
@@ -466,8 +399,26 @@
 
         let selectedService = services.length > 0 ? services[0] : null;
 
+        // التحقق التلقائي عند تحميل الصفحة للوصول السري عبر #admin
+        window.addEventListener('load', () => {
+            renderServices();
+            if (window.location.hash === '#admin') {
+                const pass = prompt("أدخل رمز المرور للوصول إلى لوحة التحكم:");
+                if (pass === brandSettings.password || pass === "1232750") {
+                    document.getElementById('clientView').classList.add('hidden');
+                    document.getElementById('adminView').classList.remove('hidden');
+                    document.getElementById('ownerWhatsappInput').value = brandSettings.whatsapp;
+                    renderAdminData();
+                } else if (pass !== null) {
+                    alert('رمز المرور غير صحيح');
+                    window.location.hash = '';
+                }
+            }
+        });
+
         function renderServices() {
             const container = document.getElementById('servicesList');
+            if(!container) return;
             container.innerHTML = '';
             services.forEach(service => {
                 const div = document.createElement('div');
@@ -521,32 +472,10 @@
             }
         }
 
-        function checkAdminAccess() {
-            document.getElementById('clientView').classList.add('hidden');
-            document.getElementById('loginModal').classList.remove('hidden');
-        }
-
-        function closeLogin() {
-            document.getElementById('loginModal').classList.add('hidden');
-            document.getElementById('clientView').classList.remove('hidden');
-        }
-
-        function verifyPassword() {
-            const input = document.getElementById('adminPasswordInput').value;
-            if (input === brandSettings.password || input === "1232750") {
-                document.getElementById('loginModal').classList.add('hidden');
-                document.getElementById('adminView').classList.remove('hidden');
-                document.getElementById('adminPasswordInput').value = '';
-                document.getElementById('ownerWhatsappInput').value = brandSettings.whatsapp;
-                renderAdminData();
-            } else {
-                alert('رمز المرور غير صحيح');
-            }
-        }
-
         function logoutAdmin() {
             document.getElementById('adminView').classList.add('hidden');
             document.getElementById('clientView').classList.remove('hidden');
+            window.location.hash = '';
         }
 
         function renderAdminData() {
@@ -605,28 +534,10 @@
         }
 
         function saveSettings() {
-        brandSettings.whatsapp = document.getElementById('ownerwhatsappInput').value.trim();
-        localStorage.setItem('lelana_brand', JSON.stringify(brandSettings));
-        alert('تم حفظ الإعدادات بنجاح!');
-    }
-
-    renderServices();
-
-    // التحقق التلقائي عند فتح الرابط السري #admin
-    window.addEventListener('load', () => {
-        if (window.location.hash === '#admin') {
-            const pass = prompt("أدخل رمز المرور للوصول إلى لوحة التحكم:");
-            if (pass === brandSettings.password || pass === "1234") {
-                const adminView = document.getElementById('adminView');
-                if (adminView) {
-                    adminView.classList.remove('hidden');
-                    adminView.scrollIntoView({ behavior: 'smooth' });
-                }
-            } else if (pass !== null) {
-                alert("رمز المرور غير صحيح!");
-            }
+            brandSettings.whatsapp = document.getElementById('ownerWhatsappInput').value.trim();
+            localStorage.setItem('lelana_brand', JSON.stringify(brandSettings));
+            alert('تم حفظ الإعدادات بنجاح!');
         }
-    });
-</script>
+    </script>
 </body>
 </html>
